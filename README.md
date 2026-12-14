@@ -2,7 +2,7 @@
 
 ## Student Introduction
 
-Name: Alexey Raykhman
+Name: Alexey
 
 Course: Cloud DevOps & Platform Engineering
 
