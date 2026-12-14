@@ -1,0 +1,4 @@
+# URLs the link checker skips (one regular expression per line).
+# The status badge and workflow page return 404 until the workflow exists on main,
+# so the first pull request would fail on its own badge.
+^https://github\.com/m1n1m0n0/cloud-devops-course/actions/workflows/

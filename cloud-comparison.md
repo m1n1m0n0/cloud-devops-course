@@ -23,7 +23,7 @@
 The starter table from the lab:
 
 | Service Type | AWS | Azure | Google Cloud |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Virtual Machine | EC2 | Azure Virtual Machines | Compute Engine |
 | CI/CD | AWS CodePipeline | Azure Pipelines | Cloud Build |
 | Object Storage | Amazon S3 | Azure Blob Storage | Cloud Storage |
@@ -38,7 +38,7 @@ Amazon ECS and Azure Container Apps run containers **without** you managing Kube
 When the row is split by type, the services line up correctly:
 
 | Container type | AWS | Azure | Google Cloud |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Managed Kubernetes | Amazon EKS | Azure Kubernetes Service (AKS) | Google Kubernetes Engine (GKE) |
 | Containers without Kubernetes | Amazon ECS (on EC2 or Fargate) | Azure Container Apps | Cloud Run |
 | Container image registry | Amazon ECR | Azure Container Registry | Artifact Registry |
@@ -48,7 +48,7 @@ When the row is split by type, the services line up correctly:
 ## 2. Understanding each service type
 
 | Service type | What it is | When a DevOps engineer uses it | What I manage vs. what the provider manages |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Virtual machine** | A software-defined computer (CPU, memory, disk, network) running on the provider's physical servers | Legacy apps, self-hosted tools such as Jenkins or SonarQube, CI runners, anything that needs full OS control | I manage the OS, patches, runtime and app. The provider manages the hardware and hypervisor. |
 | **CI/CD** | A service that builds, tests and deploys code automatically when it changes | Running a pipeline on every commit or pull request | I manage the pipeline definition. The provider runs the build machines. |
 | **Object storage** | Stores files as objects in buckets or containers, reached over HTTPS, with practically unlimited capacity | Build artifacts, backups, logs, static websites, Terraform state | I manage the data, access policies and encryption settings. The provider manages durability and capacity. |
@@ -72,7 +72,7 @@ The starter table has six rows. A real DevOps project uses many more services. I
 that come up in this course (CI/CD, containers, IaC, monitoring, security):
 
 | Category | AWS | Azure | Google Cloud |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Compute** – virtual machines | Amazon EC2 | Azure Virtual Machines | Compute Engine |
 | **Compute** – app hosting platform (PaaS) | AWS Elastic Beanstalk | Azure App Service | App Engine |
 | **Containers** – managed Kubernetes | Amazon EKS | Azure Kubernetes Service | Google Kubernetes Engine |
@@ -109,7 +109,7 @@ These are the five research questions from the lab, answered for each provider.
 ### Amazon Web Services (AWS)
 
 | Question | Answer |
-|---|---|
+| --- | --- |
 | Virtual machine service | **Amazon EC2** (Elastic Compute Cloud). Billed in one-second increments with a 60-second minimum for Linux instances. |
 | CI/CD service | **AWS CodePipeline**, which orchestrates the stages, and **AWS CodeBuild**, which runs the builds and tests. |
 | Object storage service | **Amazon S3** (Simple Storage Service) |
@@ -119,7 +119,7 @@ These are the five research questions from the lab, answered for each provider.
 ### Microsoft Azure
 
 | Question | Answer |
-|---|---|
+| --- | --- |
 | Virtual machine service | **Azure Virtual Machines** |
 | CI/CD service | **Azure Pipelines**, part of Azure DevOps (with Boards, Repos, Test Plans and Artifacts) |
 | Object storage service | **Azure Blob Storage**, inside a Storage Account |
@@ -129,7 +129,7 @@ These are the five research questions from the lab, answered for each provider.
 ### Google Cloud (GCP)
 
 | Question | Answer |
-|---|---|
+| --- | --- |
 | Virtual machine service | **Compute Engine** |
 | CI/CD service | **Cloud Build**, often with Cloud Deploy for delivery |
 | Object storage service | **Cloud Storage**, organized in buckets |
@@ -141,7 +141,7 @@ These are the five research questions from the lab, answered for each provider.
 ## 5. Free offers side by side
 
 | | AWS | Azure | Google Cloud |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Trial credit | Up to $200 ($100 + up to $100 earned) | $200 | $300 |
 | Credit expires after | 6 months (or when used up) | 30 days | 90 days |
 | 12-month free services | No: replaced by the credit-based free plan | Yes, for new customers (e.g. 750 h/month of B1s VMs) | No |
@@ -161,7 +161,7 @@ always-free limits are monthly. Before creating any resource I will:
 ## 6. Key differences between the providers
 
 | Area | AWS | Azure | Google Cloud |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Global footprint | 40 Regions, 127 Availability Zones | 80+ regions in 34 countries | 43 regions, 130 zones |
 | Identity model | IAM users, roles and policies per account | Microsoft Entra ID tenant with Azure RBAC | Google identities with IAM at organization, folder and project level |
 | How resources are grouped | Accounts (grouped with AWS Organizations) | Subscriptions and resource groups | Projects inside folders and an organization |
@@ -177,7 +177,7 @@ a VPC, an object store or a managed Kubernetes cluster *is*, I can find its equi
 ## 7. Scenario: which provider would I choose?
 
 | Scenario | My choice | Reason |
-|---|---|---|
+| --- | --- | --- |
 | A student practicing for this course at the lowest cost | **Google Cloud** for a small always-on VM, or **AWS** for the course's AWS labs | GCP's e2-micro has no end date. AWS credits cover 6 months of hands-on practice. |
 | A company that runs Microsoft 365 and Active Directory | **Azure** | It reuses the identities the company already has (Entra ID), and Azure DevOps fits that environment. |
 | A team building Kubernetes-first microservices | **Google Cloud (GKE)** or **AWS (EKS)** | Both are mature managed Kubernetes services. GKE comes from the team that created Kubernetes. |
@@ -211,22 +211,25 @@ What I learned from the research itself:
 
 All pages read on December 14, 2026.
 
-**AWS**
-- AWS Free Tier: https://aws.amazon.com/free/
-- AWS Global Infrastructure: https://aws.amazon.com/about-aws/global-infrastructure/
-- Amazon EC2 pricing: https://aws.amazon.com/ec2/pricing/
-- AWS Lambda pricing: https://aws.amazon.com/lambda/pricing/
-- AWS CodeBuild pricing: https://aws.amazon.com/codebuild/pricing/
-- AWS CodePipeline pricing: https://aws.amazon.com/codepipeline/pricing/
+### AWS
 
-**Azure**
-- Azure free services: https://azure.microsoft.com/en-us/pricing/free-services
-- Azure free account: https://azure.microsoft.com/en-us/free
-- Azure global infrastructure: https://azure.microsoft.com/en-us/explore/global-infrastructure/
-- Azure Pipelines parallel jobs: https://learn.microsoft.com/en-us/azure/devops/pipelines/licensing/concurrent-jobs
-- Bicep overview: https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview
+- [AWS Free Tier](https://aws.amazon.com/free/)
+- [AWS Global Infrastructure](https://aws.amazon.com/about-aws/global-infrastructure/)
+- [Amazon EC2 pricing](https://aws.amazon.com/ec2/pricing/)
+- [AWS Lambda pricing](https://aws.amazon.com/lambda/pricing/)
+- [AWS CodeBuild pricing](https://aws.amazon.com/codebuild/pricing/)
+- [AWS CodePipeline pricing](https://aws.amazon.com/codepipeline/pricing/)
 
-**Google Cloud**
-- Free Program features: https://cloud.google.com/free/docs/free-cloud-features
-- Google Cloud locations: https://cloud.google.com/about/locations
-- Infrastructure Manager: https://cloud.google.com/infrastructure-manager/docs
+### Azure
+
+- [Azure free services](https://azure.microsoft.com/en-us/pricing/free-services)
+- [Azure free account](https://azure.microsoft.com/en-us/free)
+- [Azure global infrastructure](https://azure.microsoft.com/en-us/explore/global-infrastructure/)
+- [Azure Pipelines parallel jobs](https://learn.microsoft.com/en-us/azure/devops/pipelines/licensing/concurrent-jobs)
+- [Bicep overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview)
+
+### Google Cloud
+
+- [Free Program features](https://cloud.google.com/free/docs/free-cloud-features)
+- [Google Cloud locations](https://cloud.google.com/about/locations)
+- [Infrastructure Manager](https://cloud.google.com/infrastructure-manager/docs)

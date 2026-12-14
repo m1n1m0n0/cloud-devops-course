@@ -14,7 +14,7 @@ Every application needs the same layers, from the physical data center up to the
 model decides **where the line falls** between what the provider manages and what I manage.
 
 | Layer | On-premises | IaaS | PaaS | SaaS |
-|---|:---:|:---:|:---:|:---:|
+| --- | :---: | :---: | :---: | :---: |
 | Data and content | **Me** | **Me** | **Me** | **Me** |
 | User accounts and access | **Me** | **Me** | **Me** | **Me** |
 | Application code | **Me** | **Me** | **Me** | Provider |
@@ -43,7 +43,7 @@ These are applications and services I use regularly, classified **from my point 
 user**. I included more than the required three so that every model has at least one example.
 
 | Application | Service Model | Why? |
-|---|---|---|
+| --- | --- | --- |
 | Gmail | SaaS | A complete email application. I only sign in and use it. Google runs the servers, OS, storage, spam filtering and updates. |
 | GitHub | SaaS | I host code, review pull requests and run Actions in a finished web application. I never see or manage GitHub's servers. |
 | Google Drive | SaaS | Ready-to-use file storage and sharing. I manage my files and who they are shared with, nothing else. |
@@ -97,7 +97,7 @@ I ask one question: **"What is the lowest layer I am responsible for?"**
 ### Responsibility map for Gmail
 
 | Area | Google | Me |
-|---|:---:|:---:|
+| --- | :---: | :---: |
 | Data center and hardware | ✔ | |
 | Servers, OS and Gmail software | ✔ | |
 | Service availability and backups | ✔ | |
@@ -119,7 +119,7 @@ customer).
 ### The same idea for the other models
 
 | | IaaS (EC2) | PaaS (Azure App Service) | SaaS (Gmail) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Who patches the OS? | **Me** | Provider | Provider |
 | Who secures the application code? | **Me** | **Me** | Provider |
 | Who configures network access (firewall, security groups)? | **Me** | **Me** (app access rules) | Provider |
@@ -144,7 +144,7 @@ knowledge such as runbooks and post-incident reviews, the team keeps improving c
 ### CALMS in practice
 
 | Pillar | Meaning | How I see it in real work |
-|---|---|---|
+| --- | --- | --- |
 | **C** – Culture | Collaboration and shared ownership | Developers join on-call and incident reviews, and operations take part in design reviews. |
 | **A** – Automation | Automate repetitive work | A CI/CD pipeline (e.g. GitHub Actions) builds, tests and deploys on every push. Infrastructure is defined as code. |
 | **L** – Lean | Small batches, less waste | Small pull requests that are reviewed and merged quickly, instead of one large release every few months. |
@@ -154,7 +154,7 @@ knowledge such as runbooks and post-incident reviews, the team keeps improving c
 ### How today's lab maps to the DevOps lifecycle
 
 | Stage | What I did today |
-|---|---|
+| --- | --- |
 | 1. Plan | Planned the repository structure: README, comparison and assignment files |
 | 2. Code | Created and edited Markdown files in the repository |
 | 3–6. Build, Test, Release, Deploy | Not yet. Day 2 adds a GitHub Actions CI pipeline to this repository. |

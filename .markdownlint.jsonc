@@ -1,0 +1,8 @@
+// markdownlint rules for this repository.
+// Every rule is on by default; only these are relaxed, each with a reason.
+{
+  "default": true,
+
+  // MD013 line length: tables and long sentences are easier to read unwrapped.
+  "MD013": false
+}
