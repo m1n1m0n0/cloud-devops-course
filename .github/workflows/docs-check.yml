@@ -1,0 +1,50 @@
+# Docs check: runs on every push to main and on every pull request.
+# Job 1 lints the Markdown (formatting and table structure).
+# Job 2 checks that every link in the Markdown files still works.
+name: Docs check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: # lets you start it by hand from the Actions tab
+
+# Least privilege: the jobs only need to read the repository.
+permissions:
+  contents: read
+
+jobs:
+  markdown-lint:
+    name: Markdown lint
+    runs-on: ubuntu-latest
+    steps:
+      # Actions are pinned to a full commit SHA (the tag is in the comment),
+      # so a moved or hijacked tag cannot change what runs here.
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Lint Markdown files
+        uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
+        with:
+          globs: "**/*.md"
+
+  link-check:
+    name: Link check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check links in Markdown files
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          # --max-retries: cloud provider sites sometimes answer slowly
+          # --accept 429: "too many requests" means the page exists
+          # --include-fragments: also check #anchor links, like the table of contents
+          args: >-
+            --no-progress
+            --max-retries 3
+            --accept 200,429
+            --include-fragments
+            "./**/*.md"
+          fail: true
