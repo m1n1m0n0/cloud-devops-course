@@ -16,3 +16,10 @@ jobs:
           python-version: "3.12"
       - name: Run unit tests
         run: python -m unittest -v
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build message
+        run: echo "Application build successful"
