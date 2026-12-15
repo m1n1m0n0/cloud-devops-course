@@ -40,6 +40,10 @@ Every CI run from the core lab, in order:
 | [CI #3](https://github.com/m1n1m0n0/cloud-devops-course/actions/runs/49634869564) | pull request #2 | `3a3d1a5` Fix addition function | ✅ success | Fix verified, 2 tests OK |
 | [CI #4](https://github.com/m1n1m0n0/cloud-devops-course/actions/runs/49635689977) | push to `main` | `286c82a` Merge pull request #2 | ✅ success | `main` is green after the merge |
 
+### Screenshot: successful CI execution (CI #1)
+
+![CI #1 on main succeeded: test_add ok, test_greet ok, Ran 2 tests, OK](docs/images/day2/ci-success-main.png)
+
 ### Screenshot: failed CI execution (CI #2)
 
 ![CI #2 failed: test_add FAIL, AssertionError -1 != 5, exit code 1](docs/images/day2/ci-failed-pr2.png)
@@ -51,8 +55,6 @@ Every CI run from the core lab, in order:
 ### Screenshot: merged pull request
 
 ![PR #2 merged into main in commit 286c82a](docs/images/day2/pr2-merged.webp)
-
-The successful runs on `main` (CI #1 and CI #4) are linked in the table above.
 
 ---
 
