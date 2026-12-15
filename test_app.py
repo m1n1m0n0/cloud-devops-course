@@ -1,5 +1,5 @@
 import unittest
-from app import add, greet
+from app import add, greet, multiply
 
 
 class TestApp(unittest.TestCase):
@@ -8,6 +8,9 @@ class TestApp(unittest.TestCase):
 
     def test_greet(self):
         self.assertIn("Cloud DevOps", greet("Ana"))
+
+    def test_multiply(self):
+        self.assertEqual(multiply(4, 5), 20)
 
 
 if __name__ == "__main__":
