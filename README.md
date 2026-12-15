@@ -1,5 +1,6 @@
 # Cloud DevOps Course
 
+[![CI](https://github.com/m1n1m0n0/cloud-devops-course/actions/workflows/ci.yml/badge.svg)](https://github.com/m1n1m0n0/cloud-devops-course/actions/workflows/ci.yml)
 [![Docs check](https://github.com/m1n1m0n0/cloud-devops-course/actions/workflows/docs-check.yml/badge.svg)](https://github.com/m1n1m0n0/cloud-devops-course/actions/workflows/docs-check.yml)
 
 ## Student Introduction
@@ -40,6 +41,14 @@ Day 5: Integration and Final Project
 I successfully created my first GitHub repository
 and learned about AWS, Azure and Google Cloud.
 I also learned how commits and version history work.
+
+## Day 2 Completed
+
+I built my first CI pipeline with GitHub Actions. A small Python app ([app.py](app.py))
+is tested by [test_app.py](test_app.py) on every push and pull request
+([ci.yml](.github/workflows/ci.yml)). I broke the app on purpose in a pull request,
+watched CI turn red, fixed it, and merged only after the check was green again.
+Details, run links and screenshots are in [day2-assignment.md](day2-assignment.md).
 
 ## Repository Checks
 
