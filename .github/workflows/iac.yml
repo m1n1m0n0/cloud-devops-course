@@ -38,7 +38,7 @@ jobs:
         run: terraform apply tfplan
 
       - name: Display Generated Configuration
-        run: cat config-dev.txt
+        run: cat config-*.txt
 
       - name: Use a secret safely
         env:

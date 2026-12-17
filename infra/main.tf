@@ -9,7 +9,7 @@ terraform {
 
 variable "environment" {
   type    = string
-  default = "dev"
+  default = "staging"
 }
 
 variable "replicas" {
