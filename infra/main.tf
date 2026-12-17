@@ -17,9 +17,14 @@ variable "replicas" {
   default = 5
 }
 
+variable "application_name" {
+  type    = string
+  default = "student-app"
+}
+
 resource "local_file" "app_config" {
   filename = "${path.module}/config-${var.environment}.txt"
-  content  = "app=my-site\nenvironment=${var.environment}\nreplicas=${var.replicas}\n"
+  content  = "app=my-site\napplication_name=${var.application_name}\nenvironment=${var.environment}\nreplicas=${var.replicas}\n"
 }
 
 output "config_file" {
