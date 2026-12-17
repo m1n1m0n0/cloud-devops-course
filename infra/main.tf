@@ -14,7 +14,7 @@ variable "environment" {
 
 variable "replicas" {
   type    = number
-  default = 3
+  default = 5
 }
 
 resource "local_file" "app_config" {
