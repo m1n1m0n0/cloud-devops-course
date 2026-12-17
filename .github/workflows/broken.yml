@@ -11,6 +11,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run tests
-        run: python -m unittest test_ap.py
+        run: python -m unittest test_app.py
       - name: Say done
         run: echo "done" 
