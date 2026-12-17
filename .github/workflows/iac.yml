@@ -1,0 +1,44 @@
+name: IaC Check
+
+on:
+  push:
+    paths:
+      - "infra/**"
+      - ".github/workflows/iac.yml"
+  workflow_dispatch:
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: infra
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Format
+        run: terraform fmt -check
+
+      - name: Terraform Initialize
+        run: terraform init
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Terraform Plan
+        run: terraform plan
+
+      - name: Terraform Apply
+        run: terraform apply -auto-approve
+
+      - name: Display Generated Configuration
+        run: cat config-dev.txt
+
+      - name: Use a secret safely
+        env:
+          DEMO_KEY: ${{ secrets.DEMO_API_KEY }}
+        run: echo "Secret length is ${#DEMO_KEY} characters" 
