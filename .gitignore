@@ -1,3 +1,9 @@
 # Python bytecode cache created when tests run locally
 __pycache__/
 *.pyc
+
+# Terraform working files (Lab 4): provider cache, local state, generated config
+.terraform/
+*.tfstate
+*.tfstate.*
+infra/config-*.txt
