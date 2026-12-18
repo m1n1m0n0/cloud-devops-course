@@ -1,7 +1,36 @@
 # Cloud DevOps Course
 
 [![CI](https://github.com/m1n1m0n0/cloud-devops-course/actions/workflows/ci.yml/badge.svg)](https://github.com/m1n1m0n0/cloud-devops-course/actions/workflows/ci.yml)
+[![Deploy](https://github.com/m1n1m0n0/cloud-devops-course/actions/workflows/deploy.yml/badge.svg)](https://github.com/m1n1m0n0/cloud-devops-course/actions/workflows/deploy.yml)
 [![Docs check](https://github.com/m1n1m0n0/cloud-devops-course/actions/workflows/docs-check.yml/badge.svg)](https://github.com/m1n1m0n0/cloud-devops-course/actions/workflows/docs-check.yml)
+
+**Live site:** <https://m1n1m0n0.github.io/cloud-devops-course/>
+
+## How this pipeline works
+
+```mermaid
+flowchart LR
+    A["Commit to main"] --> B["CI: unit tests"]
+    B --> C["Build Docker image"]
+    C --> D["Smoke test container"]
+    D --> E{"Manual approval"}
+    E -- approved --> F["Deploy to GitHub Pages"]
+    F --> G["Live website"]
+    B -- failed --> X["Stop: live site unchanged"]
+    D -- failed --> X
+    E -- rejected --> X
+```
+
+When I commit a website change to `main`, the [Build and Deploy](.github/workflows/deploy.yml) workflow
+first runs the same unit tests as [CI](.github/workflows/ci.yml); in a company this could be AWS CodeBuild,
+Azure Pipelines or Google Cloud Build. If the tests pass, it builds a Docker image with Nginx and the
+website, which a company would also store in Amazon ECR, Azure Container Registry or Google Artifact
+Registry. A smoke test then starts the container and checks that it serves exactly the page in
+[site/index.html](site/index.html). Next, the pipeline waits at the `github-pages` environment until a
+reviewer approves, like an approval action in AWS CodePipeline, an environment approval in Azure
+Pipelines or an approval in Google Cloud Deploy. After approval, the deploy job publishes the website to
+GitHub Pages, which could be Amazon S3 with CloudFront, Azure Static Web Apps or Firebase Hosting. If
+the tests or the smoke test fail, or the reviewer rejects the release, the live website stays as it was.
 
 ## Student Introduction
 
@@ -67,6 +96,13 @@ GitHub Actions ([iac.yml](.github/workflows/iac.yml)): fmt, init, validate, plan
 The scaling recommendation, run links, the Terraform state experiment, the challenges and the
 assessment answers are in
 [day4-assignment.md](day4-assignment.md).
+
+## Day 5 Completed
+
+I added a manual approval gate to the deployment, released version 2.0 of the website through it,
+and documented the pipeline with badges, a diagram and an explanation
+([above](#how-this-pipeline-works)). Run links, screenshots and the two problems I solved are in
+[day5-assignment.md](day5-assignment.md).
 
 ## Repository Checks
 
