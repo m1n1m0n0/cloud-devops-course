@@ -1,0 +1,64 @@
+# Build and Deploy: tests, builds and smoke-tests the site, then publishes it to GitHub Pages.
+# The deploy job uses the github-pages environment, so its protection rules apply there.
+name: Build and Deploy
+
+on:
+  push:
+    branches: [main]
+    # Only website changes are released; editing Markdown does not start a deployment.
+    paths:
+      - "site/**"
+      - "Dockerfile"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Job 1: the same unit tests as the CI workflow. If they fail, nothing is deployed.
+  tests:
+    uses: ./.github/workflows/ci.yml
+
+  # Job 2: build the image, check that the container serves the page, package the site.
+  build-image:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      - name: Build Docker image
+        run: docker build -t my-site:${{ github.sha }} .
+
+      - name: Smoke test container
+        run: |
+          docker run -d -p 8080:80 --name test-site my-site:${{ github.sha }}
+          curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 1 \
+            http://localhost:8080 -o served.html
+          diff served.html site/index.html
+          grep "Version:" served.html
+          docker rm -f test-site
+
+      # Uploaded here and not in the deploy job: deploy-pages can fail with
+      # "No artifacts named github-pages were found" when it runs right after
+      # the upload in the same job (actions/deploy-pages#458).
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./site
+
+  # Job 3: publish the artifact from job 2.
+  deploy:
+    needs: build-image
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
