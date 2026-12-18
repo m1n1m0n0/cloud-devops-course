@@ -64,7 +64,8 @@ I fixed a deliberately broken workflow ([broken.yml](.github/workflows/broken.ym
 time and documented each failure in [troubleshooting-log.md](troubleshooting-log.md). I stored a
 practice API key as a GitHub secret, and I run Terraform ([infra/main.tf](infra/main.tf)) through
 GitHub Actions ([iac.yml](.github/workflows/iac.yml)): fmt, init, validate, plan and apply.
-Run links, the Terraform state experiment, the challenges and the assessment answers are in
+The scaling recommendation, run links, the Terraform state experiment, the challenges and the
+assessment answers are in
 [day4-assignment.md](day4-assignment.md).
 
 ## Repository Checks

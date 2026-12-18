@@ -8,21 +8,27 @@
 ## Contents
 
 1. [Summary](#summary)
-2. [Lab evidence](#lab-evidence)
-3. [Part A: Troubleshoot the broken CI pipeline](#part-a-troubleshoot-the-broken-ci-pipeline)
-4. [Part B: Secure secrets using GitHub](#part-b-secure-secrets-using-github)
-5. [Part C: Infrastructure as Code with Terraform](#part-c-infrastructure-as-code-with-terraform)
-6. [Terraform state: why every run says "1 to add"](#terraform-state-why-every-run-says-1-to-add)
-7. [Extension challenges](#extension-challenges)
-8. [Improvements beyond the handout](#improvements-beyond-the-handout)
-9. [Assessment questions](#assessment-questions)
-10. [Deliverables checklist](#deliverables-checklist)
-11. [What I learned](#what-i-learned)
+2. [Scaling recommendation](#scaling-recommendation)
+3. [Troubleshooting log entries](#troubleshooting-log-entries)
+4. [Lab evidence](#lab-evidence)
+5. [Part A: Troubleshoot the broken CI pipeline](#part-a-troubleshoot-the-broken-ci-pipeline)
+6. [Part B: Secure secrets using GitHub](#part-b-secure-secrets-using-github)
+7. [Part C: Infrastructure as Code with Terraform](#part-c-infrastructure-as-code-with-terraform)
+8. [Terraform state: why every run says "1 to add"](#terraform-state-why-every-run-says-1-to-add)
+9. [Extension challenges](#extension-challenges)
+10. [Improvements beyond the handout](#improvements-beyond-the-handout)
+11. [Assessment questions](#assessment-questions)
+12. [Deliverables checklist](#deliverables-checklist)
+13. [What I learned](#what-i-learned)
 
 ---
 
 ## Summary
 
+- **Daily assignment:** the [scaling recommendation](#scaling-recommendation) (horizontal, min 2,
+  max 12, 3 AZs, Amazon EC2 Auto Scaling) and the four
+  [troubleshooting log entries](#troubleshooting-log-entries) come first. The full Lab 4 write-up
+  follows.
 - **Part A:** I pushed the deliberately broken `Broken CI` workflow and fixed its four bugs one
   commit at a time, running the workflow after every fix. That gave 6 runs: an invalid-file
   failure, a job stuck in the queue, two identical import errors, an isolation run on a side
@@ -35,6 +41,106 @@
 - **Extensions:** all 4 challenges are done, each with its own run. I also fixed a bug that
   Challenge 1 would cause in the handout's workflow, removed a Node.js 20 deprecation
   warning, and made `apply` use the saved plan.
+
+## Scaling recommendation
+
+**Scenario:** a community college registration site normally gets 100 requests/second and 1,200
+at enrollment opening. One instance handles 200 requests/second.
+
+**Recommendation: scale horizontally**, with identical instances behind a load balancer. The peak
+is 12 times normal traffic. A single bigger machine would have a size ceiling, usually needs a
+restart to resize, and would still be a single point of failure on the busiest day. For this to
+work the app must be stateless, so sessions and registrations live in a shared store or database.
+
+| Question | Calculation | Answer |
+| --- | --- | --- |
+| Bare minimum, normal | 100 ÷ 200 = 0.5, round up | 1 instance |
+| Bare minimum, peak | 1,200 ÷ 200 | 6 instances, all at 100% |
+| Planned load per instance | 70% of 200, to leave headroom | 140 requests/second |
+| Instances at peak | 1,200 ÷ 140 = 8.6, round up | **9 instances** (about 67% busy) |
+| One AZ lost at peak | 9 − 3 = 6 left; 6 × 200 = 1,200 | Still carries the peak, with no spare |
+
+- **Autoscaling min 2, max 12.** One instance could carry normal traffic, but a minimum of 2 keeps
+  the site up if one fails. The maximum of 12 handles 12 × 140 = 1,680 requests/second,
+  40% above the forecast, and also caps the bill.
+- **Availability zones: 3.** Two is the minimum for high availability, but with 2 AZs I would need
+  12 instances at peak to keep 6 after losing one. With 3 AZs, 9 are enough.
+- **Service: Amazon EC2 Auto Scaling (AWS)**, with an Application Load Balancer. A
+  [target tracking policy](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html)
+  on `ALBRequestCountPerTarget` holds 140 requests/second, entered as 8,400 because the metric counts
+  per minute.
+- **Opening time is known, so do not wait for the metric.** New instances need time to start. A
+  [scheduled action](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html)
+  raises the minimum to 9 before enrollment opens.
+- **Cost-control action: a second scheduled action lowers the minimum back to 2** after the rush, so
+  autoscaling can remove idle instances. If the rush lasts one day, that week costs
+  (9 × 24) + (2 × 144) = 504 instance-hours, instead of 9 × 168 = 1,512 for running 9 all week:
+  about 67% less.
+
+The 70% target and the one-day rush are my assumptions. I would load test before enrollment to
+check the 200 requests/second figure, and make sure the database can handle the peak too, because
+adding web instances does not scale the database.
+
+---
+
+## Troubleshooting log entries
+
+These are the four entries from [troubleshooting-log.md](troubleshooting-log.md). The run numbers
+are linked in [Broken CI runs](#broken-ci-runs-part-a).
+
+### Issue 1 - YAML Indentation
+
+- **Symptom:** The push created a failed run named after the file path
+  (`.github/workflows/broken.yml`) instead of "Broken CI", with no jobs and the annotation
+  `Invalid workflow file: .github/workflows/broken.yml#L6 - You have an error in your yaml syntax on line 6`.
+  Starting it manually was refused: `gh workflow run broken.yml` returned
+  `HTTP 422: Workflow does not have 'workflow_dispatch' trigger`.
+- **Root Cause:** `- name: Say done` was indented with 5 spaces instead of 6, so it was not a
+  valid item of the `steps:` list. The parser could not read the file at all, so GitHub could
+  not even see the workflow's name or its `workflow_dispatch` trigger.
+- **Fix:** Indented `- name: Say done` to line up with `- name: Run tests` (`e98867e`).
+- **Verification:** The workflow appeared as "Broken CI" and could be run manually (run #2).
+
+### Issue 2 - Runner Configuration
+
+- **Symptom:** Run #2 started but its `test` job stayed **Queued** with no logs at all.
+  After about 3 minutes nothing had changed, so I cancelled it.
+- **Root Cause:** `runs-on: ubuntu-lastest` is a typo. No GitHub-hosted or self-hosted runner has
+  that label, so GitHub keeps waiting for a matching runner instead of failing the job
+  (a job can wait in the queue for up to 24 hours before GitHub cancels it, see
+  [Actions limits](https://docs.github.com/en/actions/reference/limits)).
+- **Fix:** Changed `ubuntu-lastest` to `ubuntu-latest` (`a5e0a41`).
+- **Verification:** Run #3 was picked up immediately and `Set up job` and `setup-python` succeeded.
+
+### Issue 3 - Missing Checkout
+
+- **Symptom:** Run #3 failed in `Run tests`:
+
+  ```text
+  ERROR: test_ap (unittest.loader._FailedTest.test_ap)
+  ImportError: Failed to import test module: test_ap
+  ModuleNotFoundError: No module named 'test_ap'
+  ```
+
+- **Root Cause:** There was no `actions/checkout` step, so the runner's workspace was empty and
+  none of the repository files (`app.py`, `test_app.py`) existed on the runner.
+- **Fix:** Added `- uses: actions/checkout@v5` as the first step (`f9d95ca`).
+- **Verification:** Run #4 shows `Run actions/checkout@v5` succeeding, **but the error message did not
+  change**, because Issue 4 produces exactly the same error. To prove the checkout problem on its
+  own, I ran the workflow on a separate branch `lab4-isolate-checkout` with only the filename
+  corrected and no checkout (run #5). It still failed with `No module named 'test_app'`,
+  so the correct filename alone is not enough: checkout really was missing.
+
+### Issue 4 - Incorrect Test Filename
+
+- **Symptom:** Run #4 still failed with `ModuleNotFoundError: No module named 'test_ap'`
+  even though checkout now worked.
+- **Root Cause:** The command used `test_ap.py`, but the file in the repository is `test_app.py`.
+  `unittest` tried to import a module called `test_ap`, which does not exist.
+- **Fix:** Changed the command to `python -m unittest test_app.py` (`007720b`).
+- **Verification:** Run #6 succeeded: `Ran 5 tests in 0.001s`, `OK`, then `done`.
+
+---
 
 ## Lab evidence
 
@@ -80,7 +186,7 @@ workflows also ran on every push to `main` during this lab and stayed green.
 ## Part A: Troubleshoot the broken CI pipeline
 
 The full symptom, root cause, fix and verification for each bug are in
-[troubleshooting-log.md](troubleshooting-log.md). Here is how the six-step method played out.
+[Troubleshooting log entries](#troubleshooting-log-entries). Here is how the six-step method played out.
 
 | Step | What I did |
 | --- | --- |
@@ -457,6 +563,7 @@ secret can leak. Print facts about it, like the length, never the value.
 - [x] Generated `config-dev.txt` verified in Actions logs
 - [x] Replicas changed from 2 to 3 and workflow rerun ([IaC #2](https://github.com/m1n1m0n0/cloud-devops-course/actions/runs/50122648508))
 - [x] Extension challenges 1 to 4
+- [x] Daily assignment: scaling recommendation with calculation, and the four log entries
 
 ---
 
